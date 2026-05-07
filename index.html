@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Climate Chaos City: Extreme Mayor Mode</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(#8bd8ff, #efffff);
+      color: #17324d;
+      text-align: center;
+    }
+
+    .game-box {
+      max-width: 950px;
+      margin: 18px auto;
+      background: white;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.22);
+      border: 4px solid #0b8f6a;
+    }
+
+    h1 {
+      margin: 5px 0;
+      color: #0b6b4f;
+      font-size: 34px;
+    }
+
+    .tagline {
+      font-weight: bold;
+      margin-bottom: 12px;
+      color: #444;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .stat {
+      background: #eef8f2;
+      border: 2px solid #b7e2c7;
+      border-radius: 14px;
+      padding: 10px;
+      font-weight: bold;
+      min-height: 58px;
+    }
+
+    .bar-wrap {
+      background: #d7e0df;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar {
+      height: 100%;
+      width: 50%;
+      background: #0b8f6a;
+      transition: width 0.3s;
+    }
+
+    .city {
+      min-height: 210px;
+      background: linear-gradient(#b7e4ff 45%, #72c26d 45%);
+      border-radius: 18px;
+      border: 3px solid #4b9edb;
+      margin: 18px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sky-text {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: rgba(255,255,255,0.82);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-weight: bold;
+    }
+
+    .sun {
+      position: absolute;
+      top: 18px;
+      right: 40px;
+      font-size: 46px;
+      animation: bob 2s infinite alternate;
+    }
+
+    @keyframes bob {
+      from { transform: translateY(0); }
+      to { transform: translateY(8px); }
+    }
+
+    .building {
+      position: absolute;
+      bottom: 0;
+      width: 58px;
+      background: #6b7a8f;
+      border: 2px solid #333;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .building::before {
+      content: "";
+      display: block;
+      width: 10px;
+      height: 10px;
+      background: #ffd966;
+      margin: 10px auto;
+      box-shadow: 18px 0 #ffd966, -18px 0 #ffd966, 0 28px #ffd966, 18px 28px #ffd966, -18px 28px #ffd966;
+    }
+
+    .b1 { left: 85px; height: 75px; }
+    .b2 { left: 190px; height: 115px; }
+    .b3 { left: 315px; height: 92px; }
+    .b4 { right: 225px; height: 110px; }
+    .b5 { right: 95px; height: 82px; }
+
+    .city-items {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .item-row {
+      font-size: 30px;
+      min-height: 38px;
+      text-align: left;
+      max-width: 45%;
+      word-break: break-word;
+    }
+
+    .event-box {
+      background: #fff3cd;
+      border: 2px solid #ffce55;
+      border-radius: 16px;
+      padding: 15px;
+      min-height: 92px;
+      margin-top: 15px;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .choice-box {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .shop-title {
+      font-size: 22px;
+      margin-top: 18px;
+      color: #0b6b4f;
+    }
+
+    .upgrades {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      background: #0b8f6a;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 60px;
+      box-shadow: 0 3px 0 #07543f;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      background: #096f53;
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .special-button {
+      background: #8b3ffc;
+      box-shadow: 0 3px 0 #51279b;
+    }
+
+    .special-button:hover { background: #6d28d9; }
+
+    .danger-button {
+      background: #e5484d;
+      box-shadow: 0 3px 0 #9f1d24;
+    }
+
+    .danger-button:hover { background: #c92a2f; }
+
+    .actions {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .badges {
+      margin-top: 12px;
+      background: #f0f7ff;
+      border: 2px solid #b7d8ff;
+      border-radius: 14px;
+      padding: 10px;
+      min-height: 52px;
+      font-weight: bold;
+    }
+
+    .final {
+      font-size: 22px;
+      font-weight: bold;
+      color: #0b6b4f;
+    }
+
+    @media (max-width: 760px) {
+      .stats, .upgrades, .choice-box { grid-template-columns: 1fr; }
+      h1 { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-box">
+    <h1>🌎 Climate Chaos City</h1>
+    <div class="tagline">Extreme Mayor Mode: build fast, survive disasters, unlock silly upgrades.</div>
+
+    <p>You are the mayor. Keep your city alive for 12 rounds. Disasters will hit, but smart choices and weird inventions can save the day.</p>
+
+    <div class="stats">
+      <div class="stat">Round<br><span id="round">1</span>/12</div>
+      <div class="stat">Money<br>$<span id="money">120</span></div>
+      <div class="stat">Happiness<br><span id="happiness">80</span>%<div class="bar-wrap"><div class="bar" id="happyBar"></div></div></div>
+      <div class="stat">Pollution<br><span id="pollution">45</span>%<div class="bar-wrap"><div class="bar" id="pollutionBar"></div></div></div>
+      <div class="stat">Defense<br><span id="defense">0</span> pts<div class="bar-wrap"><div class="bar" id="defenseBar"></div></div></div>
+    </div>
+
+    <div class="city" id="city">
+      <div class="sky-text" id="weatherLabel">Weather: Calm</div>
+      <div class="sun" id="sun">☀️</div>
+      <div class="building b1"></div>
+      <div class="building b2"></div>
+      <div class="building b3"></div>
+      <div class="building b4"></div>
+      <div class="building b5"></div>
+      <div class="city-items">
+        <div class="item-row" id="leftItems">🌳</div>
+        <div class="item-row" id="rightItems"></div>
+      </div>
+    </div>
+
+    <div class="event-box" id="eventBox">
+      Welcome, Mayor! Buy upgrades, then press <strong>Spin Climate Wheel</strong>. Some rounds give you a choice, so choose wisely.
+    </div>
+
+    <div class="choice-box" id="choiceBox">
+      <button class="choice-btn" data-choice="protect">🛡️ Protect People<br>+Happiness, costs money</button>
+      <button class="choice-btn" data-choice="repair">🔧 Repair City<br>+Defense, costs money</button>
+      <button class="choice-btn" data-choice="clean">🧹 Clean Up Pollution<br>-Pollution, costs money</button>
+    </div>
+
+    <div class="shop-title">Mayor Shop</div>
+    <div class="upgrades">
+      <button class="upgrade-btn" data-name="Solar Farm" data-cost="30" data-pollution="-14" data-happiness="4" data-defense="1" data-icon="☀️">☀️ Solar Farm — $30<br>Less pollution</button>
+      <button class="upgrade-btn" data-name="Tree Park" data-cost="25" data-pollution="-7" data-happiness="12" data-defense="1" data-icon="🌳">🌳 Tree Park — $25<br>More happiness</button>
+      <button class="upgrade-btn" data-name="Sea Wall" data-cost="35" data-pollution="0" data-happiness="3" data-defense="5" data-icon="🌊">🌊 Sea Wall — $35<br>Strong flood defense</button>
+      <button class="upgrade-btn" data-name="Rescue Station" data-cost="40" data-pollution="0" data-happiness="8" data-defense="6" data-icon="🚑">🚑 Rescue Station — $40<br>Disaster defense</button>
+      <button class="upgrade-btn" data-name="Bike Lanes" data-cost="20" data-pollution="-8" data-happiness="8" data-defense="1" data-icon="🚲">🚲 Bike Lanes — $20<br>Clean and happy</button>
+      <button class="upgrade-btn" data-name="Duck Boat Squad" data-cost="30" data-pollution="0" data-happiness="7" data-defense="4" data-icon="🦆">🦆 Duck Boat Squad — $30<br>Silly flood rescue</button>
+      <button class="upgrade-btn" data-name="Giant Shade Umbrella" data-cost="35" data-pollution="-3" data-happiness="11" data-defense="4" data-icon="☂️">☂️ Giant Umbrella — $35<br>Helps heat waves</button>
+      <button class="upgrade-btn" data-name="Trash Goblins" data-cost="45" data-pollution="-18" data-happiness="0" data-defense="2" data-icon="👹">👹 Trash Goblins — $45<br>Huge pollution cleanup</button>
+      <button class="upgrade-btn special-button" data-name="Weather Wizard Tower" data-cost="60" data-pollution="-5" data-happiness="5" data-defense="8" data-icon="🧙">🧙 Weather Wizard — $60<br>Major defense boost</button>
+    </div>
+
+    <div class="actions">
+      <button id="nextButton">🎡 Spin Climate Wheel</button>
+      <button id="boostButton" class="special-button">⚡ Emergency Boost<br>$25</button>
+      <button id="restartButton" class="danger-button">Restart Game</button>
+    </div>
+
+    <div class="badges" id="badges">Badges: None yet</div>
+  </div>
+
+  <script>
+    let round = 1;
+    let money = 120;
+    let happiness = 80;
+    let pollution = 45;
+    let defense = 0;
+    let gameOver = false;
+    let waitingForChoice = false;
+    let currentDisaster = null;
+    let badges = [];
+    let icons = { left: ['🌳'], right: [] };
+
+    const disasters = [
+      { name: 'Mega Heat Wave', emoji: '🔥', damage: 17, pollutionEffect: 5, weather: 'Very Hot', tip: 'Trees and shade can cool streets during extreme heat.' },
+      { name: 'Wild Hurricane', emoji: '🌀', damage: 20, pollutionEffect: 3, weather: 'Stormy', tip: 'Warmer ocean water can give hurricanes more energy.' },
+      { name: 'Wildfire Smoke Cloud', emoji: '🌫️', damage: 16, pollutionEffect: 10, weather: 'Smoky', tip: 'Hot, dry conditions can make wildfire risk worse.' },
+      { name: 'Flash Flood', emoji: '🌊', damage: 18, pollutionEffect: 3, weather: 'Flooding', tip: 'Heavy rain and sea-level rise can make floods more dangerous.' },
+      { name: 'Food Panic', emoji: '🥫', damage: 13, pollutionEffect: 2, weather: 'Worried', tip: 'Extreme weather can hurt farms and food supplies.' },
+      { name: 'Power Outage', emoji: '💡', damage: 15, pollutionEffect: 4, weather: 'Dark', tip: 'Clean energy with backup storage can make cities stronger.' },
+      { name: 'Clean Energy Grant', emoji: '⚡', damage: -12, pollutionEffect: -14, weather: 'Hopeful', tip: 'Wind and solar power lower the pollution that warms the planet.' },
+      { name: 'Community Volunteer Day', emoji: '🤝', damage: -10, pollutionEffect: -6, weather: 'Cheerful', tip: 'Community action helps cities prepare for climate problems.' }
+    ];
+
+    function clampStats() {
+      happiness = Math.max(0, Math.min(100, happiness));
+      pollution = Math.max(0, Math.min(100, pollution));
+      defense = Math.max(0, Math.min(100, defense));
+      money = Math.max(0, money);
+    }
+
+    function updateStats() {
+      clampStats();
+      document.getElementById('round').textContent = round;
+      document.getElementById('money').textContent = money;
+      document.getElementById('happiness').textContent = happiness;
+      document.getElementById('pollution').textContent = pollution;
+      document.getElementById('defense').textContent = defense;
+      document.getElementById('happyBar').style.width = happiness + '%';
+      document.getElementById('pollutionBar').style.width = pollution + '%';
+      document.getElementById('defenseBar').style.width = defense + '%';
+      document.getElementById('leftItems').textContent = icons.left.slice(0, 12).join('');
+      document.getElementById('rightItems').textContent = icons.right.slice(0, 12).join('');
+      checkBadges();
+      document.getElementById('badges').textContent = 'Badges: ' + (badges.length ? badges.join('  |  ') : 'None yet');
+
+      const city = document.getElementById('city');
+      if (pollution > 80) city.style.filter = 'grayscale(45%) brightness(75%)';
+      else if (pollution > 60) city.style.filter = 'grayscale(20%) brightness(88%)';
+      else if (pollution < 25) city.style.filter = 'brightness(112%) saturate(120%)';
+      else city.style.filter = 'none';
+    }
+
+    function checkBadges() {
+      addBadge(happiness >= 95, '😄 Super Happy City');
+      addBadge(pollution <= 20, '🌱 Clean Air Hero');
+      addBadge(defense >= 45, '🛡️ Disaster Defender');
+      addBadge(money >= 170, '💰 Budget Boss');
+    }
+
+    function addBadge(condition, badge) {
+      if (condition && !badges.includes(badge)) badges.push(badge);
+    }
+
+    function buyUpgrade(name, cost, pollutionChange, happinessChange, defenseChange, icon) {
+      if (gameOver || waitingForChoice) {
+        document.getElementById('eventBox').innerHTML = 'Finish the current climate choice before shopping.';
+        return;
+      }
+      if (money < cost) {
+        document.getElementById('eventBox').innerHTML = 'Not enough money for <strong>' + name + '</strong>! Spin the wheel to earn more money.';
+        return;
+      }
+      money -= cost;
+      pollution += pollutionChange;
+      happiness += happinessChange;
+      defense += defenseChange;
+      if (['🌳', '🚲', '☀️', '☂️'].includes(icon)) icons.left.push(icon);
+      else icons.right.push(icon);
+      document.getElementById('eventBox').innerHTML = 'You bought <strong>' + icon + ' ' + name + '</strong>! Your city is stronger, cleaner, or happier.';
+      updateStats();
+    }
+
+    function spinClimateWheel() {
+      if (gameOver || waitingForChoice) return;
+      currentDisaster = disasters[Math.floor(Math.random() * disasters.length)];
+      document.getElementById('weatherLabel').textContent = 'Weather: ' + currentDisaster.weather;
+      document.getElementById('sun').textContent = currentDisaster.emoji;
+      const needsChoice = currentDisaster.damage > 0 && Math.random() < 0.7;
+      if (needsChoice) {
+        waitingForChoice = true;
+        document.getElementById('choiceBox').style.display = 'grid';
+        document.getElementById('nextButton').disabled = true;
+        document.getElementById('eventBox').innerHTML = '<strong>' + currentDisaster.emoji + ' ' + currentDisaster.name + ' is coming!</strong><br>Choose your emergency response before damage hits.';
+      } else {
+        resolveDisaster('none');
+      }
+    }
+
+    function chooseResponse(choice) {
+      if (!waitingForChoice) return;
+      resolveDisaster(choice);
+    }
+
+    function resolveDisaster(choice) {
+      let choiceMessage = '';
+      if (choice === 'protect') {
+        if (money >= 20) { money -= 20; happiness += 8; defense += 2; choiceMessage = 'You opened emergency shelters. People feel safer.'; }
+        else choiceMessage = 'You wanted shelters, but you did not have enough money.';
+      }
+      if (choice === 'repair') {
+        if (money >= 25) { money -= 25; defense += 8; choiceMessage = 'You repaired roads, power lines, and rescue supplies.'; }
+        else choiceMessage = 'You wanted repairs, but you did not have enough money.';
+      }
+      if (choice === 'clean') {
+        if (money >= 20) { money -= 20; pollution -= 12; choiceMessage = 'You cleaned storm drains, trash, and smoke filters.'; }
+        else choiceMessage = 'You wanted cleanup, but you did not have enough money.';
+      }
+
+      let damage = currentDisaster.damage;
+      if (damage > 0) {
+        damage = Math.max(3, damage - Math.floor(defense / 3));
+        happiness -= damage;
+        defense -= 3;
+      } else {
+        happiness -= damage;
+      }
+      pollution += currentDisaster.pollutionEffect;
+      money += 25;
+      waitingForChoice = false;
+      document.getElementById('choiceBox').style.display = 'none';
+      document.getElementById('nextButton').disabled = false;
+      clampStats();
+      document.getElementById('eventBox').innerHTML = '<strong>' + currentDisaster.emoji + ' ' + currentDisaster.name + '</strong><br>' + (choiceMessage ? choiceMessage + '<br>' : '') + 'Result: happiness changed, pollution changed, and your city earned $25 for the next round.<br><br><strong>Climate fact:</strong> ' + currentDisaster.tip;
+
+      if (happiness <= 0 || pollution >= 100) { endGame(false); return; }
+      if (round >= 12) { endGame(true); return; }
+      round++;
+      updateStats();
+    }
+
+    function useEmergencyBoost() {
+      if (gameOver || waitingForChoice) return;
+      if (money < 25) {
+        document.getElementById('eventBox').innerHTML = 'You need $25 for an Emergency Boost.';
+        return;
+      }
+      money -= 25;
+      happiness += 7;
+      pollution -= 8;
+      defense += 5;
+      icons.right.push('⚡');
+      document.getElementById('eventBox').innerHTML = '⚡ Emergency Boost activated! The city gets cleaner, safer, and happier.';
+      updateStats();
+    }
+
+    function endGame(won) {
+      gameOver = true;
+      document.getElementById('nextButton').disabled = true;
+      document.getElementById('choiceBox').style.display = 'none';
+      if (won) {
+        const score = happiness + (100 - pollution) + defense + money + badges.length * 25;
+        document.getElementById('eventBox').innerHTML = '<div class="final">🎉 You saved Climate Chaos City!</div>Final Score: <strong>' + score + '</strong><br>You survived 12 rounds and earned ' + badges.length + ' badge(s).<br>Best strategy: balance clean energy, defenses, happiness, and money.';
+      } else {
+        document.getElementById('eventBox').innerHTML = '<div class="final">😬 Climate Chaos took over!</div>Your city became too unhappy or too polluted.<br>Try again with more trees, clean energy, and disaster defenses.';
+      }
+      updateStats();
+    }
+
+    function restartGame() {
+      round = 1;
+      money = 120;
+      happiness = 80;
+      pollution = 45;
+      defense = 0;
+      gameOver = false;
+      waitingForChoice = false;
+      currentDisaster = null;
+      badges = [];
+      icons = { left: ['🌳'], right: [] };
+      document.getElementById('nextButton').disabled = false;
+      document.getElementById('choiceBox').style.display = 'none';
+      document.getElementById('weatherLabel').textContent = 'Weather: Calm';
+      document.getElementById('sun').textContent = '☀️';
+      document.getElementById('eventBox').innerHTML = 'Welcome, Mayor! Buy upgrades, then press <strong>Spin Climate Wheel</strong>. Some rounds give you a choice, so choose wisely.';
+      updateStats();
+    }
+
+    function setUpButtons() {
+      document.querySelectorAll('.upgrade-btn').forEach(function(button) {
+        button.addEventListener('click', function() {
+          buyUpgrade(
+            button.dataset.name,
+            Number(button.dataset.cost),
+            Number(button.dataset.pollution),
+            Number(button.dataset.happiness),
+            Number(button.dataset.defense),
+            button.dataset.icon
+          );
+        });
+      });
+
+      document.querySelectorAll('.choice-btn').forEach(function(button) {
+        button.addEventListener('click', function() {
+          chooseResponse(button.dataset.choice);
+        });
+      });
+
+      document.getElementById('nextButton').addEventListener('click', spinClimateWheel);
+      document.getElementById('boostButton').addEventListener('click', useEmergencyBoost);
+      document.getElementById('restartButton').addEventListener('click', restartGame);
+    }
+
+    setUpButtons();
+    updateStats();
+  </script>
+</body>
+</html>
